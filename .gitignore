@@ -1,0 +1,18 @@
+node_modules/
+package-lock.json
+.pnpm-store/
+dist/
+.vite/
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.tsbuildinfo
+# Original brief and source artwork stay on this computer; the app uses public/logo70.png.
+Reflect+Codex_промпт_для_Codex.docx
+Логотип70.png

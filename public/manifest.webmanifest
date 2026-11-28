@@ -1,0 +1,19 @@
+{
+  "name": "Reflect_Codex — рефлексия студентов",
+  "short_name": "Reflect_Codex",
+  "description": "Быстрая рефлексия студентов на занятии",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1756A9",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
