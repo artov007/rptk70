@@ -1,4 +1,5 @@
 /**
+ * @OnlyCurrentDoc
  * Reflect_Codex: Google Sheets Web App API.
  * Bind this script to a spreadsheet and set ADMIN_PIN in Script Properties.
  * All request and response field names follow the sheet column names.
@@ -167,10 +168,9 @@ function parseJson_(value, fallback) {
 }
 
 function getSpreadsheet_() {
-  var id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
-  var spreadsheet = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+  var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
   if (!spreadsheet) {
-    fail_('SPREADSHEET_NOT_CONFIGURED', 'Привяжите скрипт к Google Таблице или задайте SPREADSHEET_ID в Script Properties.');
+    fail_('SPREADSHEET_NOT_CONFIGURED', 'Привяжите скрипт к Google Таблице.');
   }
   return spreadsheet;
 }
