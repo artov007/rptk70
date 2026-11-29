@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Eye, EyeOff, LockKeyhole, Settings2, ArrowRight, Database, CircleAlert } from 'lucide-react';
 import { BrandLogo } from '../common/BrandLogo';
 import { api } from '../../services/api';
-import { DEMO_PIN, getGasUrl, setGasUrl, isGasConfigured, isManagedProxy } from '../../services/storage';
+import { DEMO_PIN, getGasUrl, setGasUrl, isGasConfigured, isManagedConnection } from '../../services/storage';
 
 export default function PinLogin({ onLogin }: { onLogin: (pin: string) => void }) {
-  const managed = isManagedProxy();
+  const managed = isManagedConnection();
   const [pin, setPin] = useState('');
   const [showPin, setShowPin] = useState(false);
   const [url, setUrl] = useState(managed ? '' : getGasUrl());
@@ -53,7 +53,7 @@ export default function PinLogin({ onLogin }: { onLogin: (pin: string) => void }
           {error && <div role="alert" className="mt-4 flex gap-2 text-sm text-rose-700"><CircleAlert size={18} className="shrink-0"/>{error}</div>}
           <button className="btn btn-primary w-full mt-6 min-h-12" disabled={busy}><LockKeyhole size={18}/>{busy?'Проверка…':'Войти в панель'}<ArrowRight size={17}/></button>
         </form>
-        <div className="mt-7 border-t border-[#d7dee7] pt-5">{managed && <p className="text-sm muted">Адрес сервера настроен для всех устройств.</p>}{!managed && <button type="button" className="btn btn-ghost px-0" onClick={()=>setShowSetup(v=>!v)}><Settings2 size={17}/>Настроить Google Sheets</button>}
+        <div className="mt-7 border-t border-[#d7dee7] pt-5">{managed && <p className="text-sm muted">Адрес Google Apps Script задан при публикации сайта для всех устройств.</p>}{!managed && <button type="button" className="btn btn-ghost px-0" onClick={()=>setShowSetup(v=>!v)}><Settings2 size={17}/>Настроить Google Sheets</button>}
           {!managed && showSetup && <div className="mt-3 soft-panel p-4"><label className="field-label" htmlFor="gas-url">URL опубликованного Google Apps Script</label><input id="gas-url" className="input" value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://script.google.com/macros/s/.../exec" /><p className="text-xs text-[#64748b] mt-2">Оставьте поле пустым для демонстрации на этом компьютере.</p><button type="button" className="btn btn-secondary mt-3" onClick={saveUrl} disabled={busy}>Сохранить настройку</button></div>}
         </div>
       </div>

@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    if: ${{ vars.VITE_API_URL != '' }}
+    if: ${{ vars.VITE_GAS_URL != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,7 +33,6 @@ jobs:
       - name: Build
         run: pnpm run build
         env:
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
           VITE_GAS_URL: ${{ vars.VITE_GAS_URL }}
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
       - uses: actions/configure-pages@v5

@@ -48,21 +48,8 @@ function getEnvGasUrl(): string {
   return (import.meta.env.VITE_GAS_URL ?? '').trim();
 }
 
-function getManagedProxyUrl(): string {
-  const configured = (import.meta.env.VITE_API_URL ?? '').trim();
-  if (configured === '/api/gas') return configured;
-  try {
-    const parsed = new URL(configured);
-    if (parsed.protocol === 'https:' && parsed.pathname === '/api/gas' &&
-        !parsed.username && !parsed.password && !parsed.search && !parsed.hash) {
-      return parsed.toString();
-    }
-  } catch { /* No managed endpoint configured. */ }
-  return '';
-}
-
-export function isManagedProxy(): boolean {
-  return (import.meta.env.VITE_API_URL ?? '').trim() !== '';
+export function isManagedConnection(): boolean {
+  return getEnvGasUrl() !== '';
 }
 
 export function getGasDeploymentId(url: string): string | null {
@@ -77,23 +64,24 @@ export function getGasDeploymentId(url: string): string | null {
 }
 
 export function getGasUrl(): string {
-  if (isManagedProxy()) return getManagedProxyUrl();
+  const envUrl = getEnvGasUrl();
+  if (envUrl) return envUrl;
   const queryId = queryDeploymentId();
   if (queryId && /^[A-Za-z0-9_-]+$/.test(queryId)) {
     return `https://script.google.com/macros/s/${queryId}/exec`;
   }
   if (local()?.getItem(DEMO_MODE_STORAGE_KEY) === 'true') return '';
   const saved = local()?.getItem(GAS_URL_STORAGE_KEY)?.trim();
-  return saved || getEnvGasUrl();
+  return saved || '';
 }
 
 export function isGasConfigured(): boolean {
-  return isManagedProxy() || getGasUrl() !== '';
+  return getGasUrl() !== '';
 }
 
 export function setGasUrl(url: string): void {
-  if (isManagedProxy()) {
-    throw new Error('Адрес сервера задаётся при публикации сайта и одинаков для всех устройств.');
+  if (isManagedConnection()) {
+    throw new Error('Адрес Google Apps Script задаётся при публикации сайта и одинаков для всех устройств.');
   }
   const clean = url.trim();
   if (!clean) {
@@ -116,7 +104,7 @@ export function setGasUrl(url: string): void {
 }
 
 export function clearGasUrl(): void {
-  if (isManagedProxy()) {
+  if (isManagedConnection()) {
     throw new Error('Демо-режим недоступен на опубликованном сайте.');
   }
   local()?.removeItem(GAS_URL_STORAGE_KEY);
@@ -125,7 +113,7 @@ export function clearGasUrl(): void {
 }
 
 export function setDemoMode(enabled: boolean): void {
-  if (isManagedProxy()) {
+  if (isManagedConnection()) {
     throw new Error('Демо-режим недоступен на опубликованном сайте.');
   }
   if (enabled) {
@@ -143,11 +131,9 @@ export function buildStudentSessionUrl(sessionId: string): string {
   if (typeof window === 'undefined') throw new Error('QR-ссылку можно создать только в браузере.');
   const target = new URL(window.location.origin + window.location.pathname);
   target.searchParams.set('session', sessionId);
-  if (isManagedProxy()) return target.toString();
+  if (isManagedConnection()) return target.toString();
   const activeUrl = getGasUrl();
-  const envUrl = getEnvGasUrl();
-  const queryId = queryDeploymentId();
-  if (activeUrl && (queryId || activeUrl !== envUrl)) {
+  if (activeUrl) {
     const deploymentId = getGasDeploymentId(activeUrl);
     if (!deploymentId) {
       throw new Error('Для QR-ссылки нужен стандартный URL Google Apps Script вида https://script.google.com/macros/s/ID/exec.');
